@@ -102,8 +102,10 @@ jobs:
         shell: stoop sh {0}
         run: mkdir -p bin && iyi build -o bin/miyrate cmd/miyrate/main.iyi
 
-      # The external PostgreSQL service prevents recording without a state probe.
+      # Service state is outside the trace, so always run migration tests.
       - name: Migrate PostgreSQL
+        env:
+          STOOP_FULL: "1"
         shell: stoop sh {0}
         run: |
           bin/miyrate create
