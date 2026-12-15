@@ -35,6 +35,8 @@ jobs:
 
       - run: iyi version
       - uses: jwaldrip/stoop@3ee92eb59799621effc4717461ef85944ed4af78 # v0.17.0
+        with:
+          scope: ci
 
       # iyi 0.22.0's `iyi test` builds several tests at once, and in a cold
       # module cache they race fetching the dependencies (iyilang/iyi#246):
@@ -92,6 +94,8 @@ jobs:
           curl -fsSL https://raw.githubusercontent.com/iyilang/iyi/master/install.sh | IYI_PREFIX="$HOME/.iyi" sh
           echo "$HOME/.iyi/bin" >> "$GITHUB_PATH"
       - uses: jwaldrip/stoop@3ee92eb59799621effc4717461ef85944ed4af78 # v0.17.0
+        with:
+          scope: ci
 
       - name: Build
         shell: stoop sh {0}
