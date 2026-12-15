@@ -5,6 +5,11 @@ on:
     branches: [master]
   pull_request:
 
+# No cloud trust found in this repository.
+permissions:
+  contents: read
+  id-token: write
+
 jobs:
   test:
     strategy:
@@ -29,26 +34,32 @@ jobs:
           echo "$HOME/.iyi/bin" >> "$GITHUB_PATH"
 
       - run: iyi version
+      - uses: jwaldrip/stoop@3ee92eb59799621effc4717461ef85944ed4af78 # v0.17.0
 
       # iyi 0.22.0's `iyi test` builds several tests at once, and in a cold
       # module cache they race fetching the dependencies (iyilang/iyi#246):
       # fetch them first, which also checks that iyi.mod and iyi.sum are
       # tidy.
       - name: Fetch modules
+        shell: stoop sh {0}
         run: iyi mod tidy --check
 
       - name: Test
+        shell: stoop sh {0}
         run: iyi test .
 
       - name: Build
+        shell: stoop sh {0}
         run: mkdir -p bin && iyi build -o bin/miyrate cmd/miyrate/main.iyi
 
       - name: Migrate SQLite
+        shell: stoop sh {0}
         env:
           DATABASE_URL: sqlite3:./app.db
         run: .github/smoke.sh bin/miyrate
 
       - name: Check formatting
+        shell: stoop sh {0}
         run: iyi fmt --check miyrate.iyi miyrate_test.iyi miyrate cmd
         if: matrix.os == 'ubuntu-24.04'
 
@@ -80,11 +91,15 @@ jobs:
         run: |
           curl -fsSL https://raw.githubusercontent.com/iyilang/iyi/master/install.sh | IYI_PREFIX="$HOME/.iyi" sh
           echo "$HOME/.iyi/bin" >> "$GITHUB_PATH"
+      - uses: jwaldrip/stoop@3ee92eb59799621effc4717461ef85944ed4af78 # v0.17.0
 
       - name: Build
+        shell: stoop sh {0}
         run: mkdir -p bin && iyi build -o bin/miyrate cmd/miyrate/main.iyi
 
+      # The external PostgreSQL service prevents recording without a state probe.
       - name: Migrate PostgreSQL
+        shell: stoop sh {0}
         run: |
           bin/miyrate create
           .github/smoke.sh bin/miyrate
